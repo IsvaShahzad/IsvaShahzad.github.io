@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isva Shahzad | React Developer | Frontend &amp; TypeScript Developer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #000; }
+
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(80px);
+      pointer-events: none;
+      animation: orbFloat 14s ease-in-out infinite;
+    }
+    .glow-orb.a { width: 420px; height: 420px; background: rgba(255,255,255,0.08); top: -120px; left: -80px; }
+    .glow-orb.b { width: 320px; height: 320px; background: rgba(255,255,255,0.05); top: 40%; right: -60px; animation-delay: -6s; }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(24px, 18px) scale(1.08); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,255,255,0.55); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 8px rgba(255,255,255,0); }
+    }
+    @keyframes shine {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .d1 { animation-delay: 0.08s; }
+    .d2 { animation-delay: 0.18s; }
+    .d3 { animation-delay: 0.28s; }
+    .d4 { animation-delay: 0.38s; }
+    .d5 { animation-delay: 0.48s; }
+
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scroll-reveal.in { opacity: 1; transform: translateY(0); }
+
+    .live-dot { animation: pulseDot 2s ease-in-out infinite; }
+
+    .btn-shine { position: relative; overflow: hidden; }
+    .btn-shine::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%);
+      transform: translateX(-120%);
+    }
+    .btn-shine:hover::after { animation: shine 0.7s ease; }
+
+    .card-hover {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s, background 0.35s;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255,255,255,0.35);
+      background: #111;
+    }
+
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -4px;
+      width: 0; height: 1px;
+      background: #fff;
+      transition: width 0.25s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .chip { transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease; }
+    .chip:hover { transform: translateY(-2px); background: #fff; color: #000; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .scroll-reveal, .glow-orb, .live-dot, .btn-shine::after {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-black text-zinc-100 font-sans antialiased selection:bg-white selection:text-black">
+
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 bg-white text-black px-4 py-3 rounded-xl border border-white/20 text-sm font-medium">
+    <span class="flex h-2 w-2 rounded-full bg-black"></span>
+    <span id="toast-message">Copied to clipboard</span>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-black/80 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-lg bg-white text-black font-mono text-xs font-semibold flex items-center justify-center tracking-tighter group-hover:scale-105 transition-transform">
+          IS
+        </span>
+        <span class="font-bold tracking-tight text-white text-base">Isva Shahzad</span>
+      </a>
+
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-400">
+        <a href="#about" class="nav-link hover:text-white transition-colors">About</a>
+        <a href="#skills" class="nav-link hover:text-white transition-colors">Skills</a>
+        <a href="#projects" class="nav-link hover:text-white transition-colors">Projects</a>
+        <a href="#experience" class="nav-link hover:text-white transition-colors">Experience</a>
+        <a href="#education" class="nav-link hover:text-white transition-colors">Education</a>
+        <a href="#contact" class="px-4 py-2 rounded-lg bg-white text-black hover:bg-zinc-200 transition-colors">Contact Me</a>
+      </nav>
+
+      <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" aria-expanded="false" class="md:hidden p-2.5 rounded-lg text-zinc-300 hover:bg-white/10 transition-colors cursor-pointer">
+        <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-black px-4 pt-3 pb-5 space-y-1">
+      <a href="#about" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:bg-white/10 hover:text-white">About</a>
+      <a href="#skills" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:bg-white/10 hover:text-white">Technical Skills</a>
+      <a href="#projects" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:bg-white/10 hover:text-white">Projects</a>
+      <a href="#experience" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:bg-white/10 hover:text-white">Experience</a>
+      <a href="#education" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-300 hover:bg-white/10 hover:text-white">Education</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-semibold text-black bg-white mt-2">Contact Me</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="relative overflow-hidden bg-grid border-b border-white/10">
+      <div class="glow-orb a"></div>
+      <div class="glow-orb b"></div>
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
+        <div class="max-w-3xl">
+          <div class="reveal d1 inline-flex flex-wrap items-center gap-3 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-mono text-zinc-200 mb-6">
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span class="live-dot w-2 h-2 rounded-full bg-white"></span>
+              React &amp; TypeScript Specialist
+            </span>
+            <span class="text-zinc-600">|</span>
+            <span class="inline-flex items-center gap-1 text-zinc-300">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Rawalpindi, Pakistan
+            </span>
+          </div>
+
+          <h1 class="reveal d2 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+            Isva Shahzad
+          </h1>
+          <p class="reveal d3 mt-3 text-lg sm:text-xl font-mono font-medium text-zinc-300">
+            React Developer <span class="text-zinc-600 mx-1">|</span> Frontend &amp; TypeScript Developer
+          </p>
+
+          <p class="reveal d4 mt-6 text-base sm:text-lg text-zinc-300 leading-relaxed max-w-2xl">
+            Frontend-focused Software Developer building scalable, responsive web applications, enterprise admin dashboards, and API-driven workflows with <span class="text-white font-semibold">React.js</span>, <span class="text-white font-semibold">TypeScript</span>, and modern <span class="text-white font-semibold">JavaScript</span>.
+          </p>
+
+          <div class="reveal d5 mt-9 flex flex-wrap items-center gap-3.5">
+            <a href="#projects" class="btn-shine inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition-all">
+              View Projects
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+            <a href="#experience" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-transparent text-white border border-white/20 text-sm font-semibold hover:bg-white/10 hover:border-white/40 transition-all">
+              Experience
+            </a>
+            <a href="#contact" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-transparent text-white border border-white/20 text-sm font-semibold hover:bg-white/10 hover:border-white/40 transition-all">
+              Contact Me
+            </a>
+            <button type="button" onclick="copyEmail()" class="group inline-flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-100 font-mono text-xs sm:text-sm transition-all cursor-pointer" title="Click to copy isvashaz2@gmail.com">
+              <span>isvashaz2@gmail.com</span>
+              <svg class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="py-20 sm:py-24 border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start scroll-reveal">
+          <div class="lg:col-span-4">
+            <p class="font-mono text-xs uppercase tracking-widest text-zinc-500 mb-2">01 // Profile</p>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Engineering Summary</h2>
+          </div>
+          <div class="lg:col-span-8 space-y-5 text-zinc-400 text-base leading-relaxed">
+            <p>
+              I specialize in architecting clean, maintainable frontend systems with <strong class="font-semibold text-white">React.js, TypeScript, and JavaScript (ES6+)</strong>. My focus is turning complex operational and administrative workflows into responsive, intuitive web applications.
+            </p>
+            <p>
+              In production platforms, I have delivered granular <strong class="font-semibold text-white">role-based access control (RBAC)</strong>, integrated structured <strong class="font-semibold text-white">RESTful APIs</strong>, and engineered secure document and media workflows including automated CV/document redaction interfaces, signed URL file access, bulk uploads, and authentication.
+            </p>
+            <p>
+              I also work comfortably across <strong class="font-semibold text-white">Node.js, PostgreSQL, and Prisma ORM</strong>, with supplementary cross-platform mobile development experience in <strong class="font-semibold text-white">Flutter</strong> to support consistent web and mobile product delivery.
+            </p>
+
+            <div class="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10 card-hover">
+                <div class="font-mono text-xs text-zinc-500 mb-1">FRONTEND</div>
+                <div class="font-semibold text-white text-sm">React, TypeScript &amp; Reusable UI</div>
+              </div>
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10 card-hover">
+                <div class="font-mono text-xs text-zinc-500 mb-1">WORKFLOWS &amp; APIS</div>
+                <div class="font-semibold text-white text-sm">RBAC, Signed URLs &amp; REST APIs</div>
+              </div>
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10 card-hover">
+                <div class="font-mono text-xs text-zinc-500 mb-1">DELIVERY</div>
+                <div class="font-semibold text-white text-sm">Git Workflows &amp; CI/CD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="py-20 sm:py-24 bg-zinc-950/40 border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-12 scroll-reveal">
+          <p class="font-mono text-xs uppercase tracking-widest text-zinc-500 mb-2">02 // Stack</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Technical Skills</h2>
+          <p class="mt-2 text-zinc-400 text-sm sm:text-base">Categorized tools, frameworks, and services used across production web and full-stack projects.</p>
+        </div>
+        <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <section id="projects" class="py-20 sm:py-24 border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 scroll-reveal">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-zinc-500 mb-2">03 // Selected Work</p>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Projects</h2>
+          </div>
+          <div id="project-filters" class="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by category">
+            <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white text-black transition-all cursor-pointer">All</button>
+            <button type="button" data-filter="react-ts" class="filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 text-zinc-200 hover:bg-white/15 transition-all cursor-pointer">React &amp; TypeScript</button>
+            <button type="button" data-filter="dashboards" class="filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 text-zinc-200 hover:bg-white/15 transition-all cursor-pointer">Dashboards</button>
+            <button type="button" data-filter="fullstack-apis" class="filter-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 text-zinc-200 hover:bg-white/15 transition-all cursor-pointer">Full-Stack &amp; APIs</button>
+          </div>
+        </div>
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <section id="experience" class="py-20 sm:py-24 bg-zinc-950/40 border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-14 scroll-reveal">
+          <p class="font-mono text-xs uppercase tracking-widest text-zinc-500 mb-2">04 // Experience</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Professional Experience</h2>
+        </div>
+
+        <div class="relative border-l border-white/20 ml-3 sm:ml-4 space-y-12">
+          <div class="relative pl-8 sm:pl-10 scroll-reveal">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-white ring-4 ring-black"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-white">Zencloud Technologies <span class="font-normal text-zinc-600">|</span> <span class="font-semibold text-zinc-200">Software Developer</span></h3>
+              <span class="font-mono text-xs font-medium px-2.5 py-1 rounded-md bg-white text-black w-fit">April 2026 – Present</span>
+            </div>
+            <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-3xl">
+              Contribute to the Food Magnet vendor web dashboard, building responsive, reusable UI components, integrating REST APIs and backend services, aligning web and mobile feature delivery, and maintaining automated CI/CD workflows with GitHub Actions.
+            </p>
+          </div>
+
+          <div class="relative pl-8 sm:pl-10 scroll-reveal">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-black border-2 border-white ring-4 ring-black"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-white">Securmo (NYC, Remote) <span class="font-normal text-zinc-600">|</span> <span class="font-semibold text-zinc-200">Software Developer</span></h3>
+              <span class="font-mono text-xs font-medium px-2.5 py-1 rounded-md bg-white/10 text-zinc-100 border border-white/15 w-fit">September 2025 – April 2026</span>
+            </div>
+            <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-3xl">
+              Developed and maintained frontend web application features and admin workflows alongside backend API integrations, implemented authentication, authorization, and RBAC across Admin, Guard, and User roles, and followed Git branching and code-review standards.
+            </p>
+          </div>
+
+          <div class="relative pl-8 sm:pl-10 scroll-reveal">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-black border-2 border-white ring-4 ring-black"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-white">Gameotivity, Islamabad <span class="font-normal text-zinc-600">|</span> <span class="font-semibold text-zinc-200">Software Developer</span></h3>
+              <span class="font-mono text-xs font-medium px-2.5 py-1 rounded-md bg-white/10 text-zinc-100 border border-white/15 w-fit">November 2023 – May 2024</span>
+            </div>
+            <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-3xl">
+              Built web admin dashboards to manage operational data alongside cross-platform client apps, collaborated with backend engineers on REST API contracts and Postman endpoint validation, and implemented real-time Firebase Cloud Firestore synchronization.
+            </p>
+          </div>
+
+          <div class="relative pl-8 sm:pl-10 scroll-reveal">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-black border-2 border-white ring-4 ring-black"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-white">App in Snap <span class="font-normal text-zinc-600">|</span> <span class="font-semibold text-zinc-200">Software Developer Intern</span></h3>
+              <span class="font-mono text-xs font-medium px-2.5 py-1 rounded-md bg-white/10 text-zinc-100 border border-white/15 w-fit">August 2022 – May 2023</span>
+            </div>
+            <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-3xl">
+              Consumed RESTful APIs, integrated Firebase Authentication, Firestore, and Cloud Storage into production user flows, and contributed to responsive UI/UX improvements and client-side performance optimization.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="education" class="relative py-20 sm:py-24 bg-black bg-grid border-t border-white/10">
+      <div id="contact" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <div class="lg:col-span-5 flex flex-col justify-between space-y-8 scroll-reveal">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-widest text-zinc-500 mb-2">05 // Education &amp; Contact</p>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Education &amp; Direct Contact</h2>
+              <p class="mt-3 text-zinc-400 text-sm sm:text-base leading-relaxed">
+                Open to React, TypeScript, and Frontend engineering roles or collaborative product builds.
+              </p>
+              <div class="mt-7 p-5 rounded-2xl bg-white/5 border border-white/10 card-hover">
+                <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-zinc-500 mb-2">
+                  <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                  </svg>
+                  Education
+                </div>
+                <h3 class="font-bold text-white text-base">Bachelor of Computer Sciences</h3>
+                <p class="text-zinc-400 text-sm mt-1">Capital University of Science and Technology (CUST), Islamabad</p>
+              </div>
+            </div>
+
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10">
+                <div>
+                  <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Email</div>
+                  <a href="mailto:isvashaz2@gmail.com" class="text-sm sm:text-base font-medium text-white hover:underline">isvashaz2@gmail.com</a>
+                </div>
+                <button type="button" onclick="copyEmail()" class="px-3 py-1.5 rounded-lg bg-white text-black hover:bg-zinc-200 text-xs font-mono transition-colors cursor-pointer">
+                  Copy
+                </button>
+              </div>
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Phone</div>
+                <a href="tel:+923335206470" class="text-sm sm:text-base font-medium text-white hover:underline">+92 (333) 5206470</a>
+              </div>
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Location</div>
+                <div class="text-sm sm:text-base font-medium text-white">Rawalpindi, Pakistan</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 scroll-reveal">
+            <form id="contact-form" class="p-6 sm:p-8 rounded-2xl bg-white/5 border border-white/10 space-y-5">
+              <div class="border-b border-white/10 pb-4">
+                <h3 class="text-lg font-bold text-white">Send a Quick Message</h3>
+                <p class="text-xs text-zinc-500 mt-1">Leave a note below or email <span class="text-white font-mono">isvashaz2@gmail.com</span> directly.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="sender-name" class="block text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2">Your Name</label>
+                  <input id="sender-name" name="name" type="text" required placeholder="Jordan Taylor" class="w-full px-4 py-3 rounded-xl bg-black border border-white/15 text-white placeholder-zinc-600 text-sm focus:outline-none focus:border-white transition-colors" />
+                </div>
+                <div>
+                  <label for="sender-email" class="block text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2">Email Address</label>
+                  <input id="sender-email" name="email" type="email" required placeholder="jordan@company.com" class="w-full px-4 py-3 rounded-xl bg-black border border-white/15 text-white placeholder-zinc-600 text-sm focus:outline-none focus:border-white transition-colors" />
+                </div>
+              </div>
+              <div>
+                <label for="sender-subject" class="block text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2">Subject</label>
+                <input id="sender-subject" name="subject" type="text" required placeholder="React / TypeScript Frontend Role" class="w-full px-4 py-3 rounded-xl bg-black border border-white/15 text-white placeholder-zinc-600 text-sm focus:outline-none focus:border-white transition-colors" />
+              </div>
+              <div>
+                <label for="sender-message" class="block text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2">Message</label>
+                <textarea id="sender-message" name="message" rows="4" required placeholder="Share details about your team, timeline, or project..." class="w-full px-4 py-3 rounded-xl bg-black border border-white/15 text-white placeholder-zinc-600 text-sm focus:outline-none focus:border-white transition-colors resize-none"></textarea>
+              </div>
+              <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <button type="submit" class="btn-shine inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors cursor-pointer">
+                  Send Message
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </button>
+                <span id="form-feedback" class="text-xs font-mono text-white hidden">Message logged locally. You can also reach out via email.</span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-black border-t border-white/10 text-zinc-500 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
+      <div>&copy; <span id="year"></span> Isva Shahzad. All rights reserved.</div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="mailto:isvashaz2@gmail.com" class="hover:text-white transition-colors">isvashaz2@gmail.com</a>
+        <span class="text-zinc-700">|</span>
+        <span>+92 (333) 5206470</span>
+        <span class="text-zinc-700">|</span>
+        <span>Rawalpindi, Pakistan</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-panel" class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-zinc-950 border border-white/15 p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+          <span id="modal-category" class="font-mono text-xs uppercase tracking-wider text-zinc-500">Case Study</span>
+          <h3 id="modal-title" class="text-xl sm:text-2xl font-bold text-white mt-1">Project Title</h3>
+        </div>
+        <button id="close-modal-btn" type="button" aria-label="Close modal" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="mt-5 space-y-5">
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-zinc-500 mb-2">Overview</h4>
+          <p id="modal-summary" class="text-sm sm:text-base text-zinc-300 leading-relaxed"></p>
+        </div>
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-zinc-500 mb-2">Key Deliverables</h4>
+          <ul id="modal-highlights" class="space-y-2 text-sm text-zinc-300 list-disc pl-5"></ul>
+        </div>
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-zinc-500 mb-2">Tech Stack</h4>
+          <div id="modal-stack" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+      <div class="mt-8 pt-4 border-t border-white/10 flex justify-end">
+        <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition-colors cursor-pointer">
+          Close Case Study
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const skillCategories = [
+      { title: 'Frontend', code: '01', skills: ['React.js', 'TypeScript', 'JavaScript (ES6+)', 'HTML5', 'CSS3', 'CoreUI', 'Vite', 'Responsive UI', 'Component Architecture'] },
+      { title: 'Backend & Databases', code: '02', skills: ['Node.js', 'RESTful APIs', 'PostgreSQL', 'Prisma ORM', 'FastAPI', 'Firebase'] },
+      { title: 'Tools & DevOps', code: '03', skills: ['Git', 'GitHub', 'GitHub Actions', 'Fastlane', 'Postman', 'Firebase Hosting', 'Firebase Storage', 'CI/CD'] },
+      { title: 'APIs & Integrations', code: '04', skills: ['Google Maps API', 'Google Places API', 'Google Authentication', 'Spotify SDK'] },
+      { title: 'Mobile & Cross-Platform', code: '05', skills: ['Flutter', 'Dart', 'Firebase Auth', 'Cloud Firestore', 'FCM'] }
+    ];
+
+    const skillsGrid = document.getElementById('skills-grid');
+    skillsGrid.innerHTML = skillCategories.map((cat) => `
+      <div class="scroll-reveal p-6 rounded-2xl bg-white/5 border border-white/10 card-hover">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-white text-base">${cat.title}</h3>
+          <span class="font-mono text-xs text-zinc-500">${cat.code}</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${cat.skills.map((skill) => `<span class="chip px-2.5 py-1 rounded-md bg-white/10 text-zinc-200 font-mono text-xs">${skill}</span>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    const projects = [
+      {
+        id: 'hrbs',
+        title: 'HRBS – Talent Management System',
+        categoryLabel: 'React & TypeScript • Admin Dashboard • Full-Stack & APIs',
+        tags: ['react-ts', 'dashboards', 'fullstack-apis'],
+        stack: ['React.js', 'TypeScript', 'CoreUI', 'Vite', 'Node.js', 'PostgreSQL', 'Prisma ORM'],
+        summary: 'Enterprise talent management admin panel featuring automated CV/document redaction interfaces, signed URL file access, bulk candidate uploads, reminders, and granular role-based administrative workflows.',
+        highlights: [
+          'Developed the React + TypeScript admin panel using CoreUI and Vite for a structured talent management platform.',
+          'Built API-driven workflows connected to a Node.js backend, PostgreSQL database, and Prisma ORM.',
+          'Implemented CV/document redaction interfaces, signed file access, bulk uploads, reminders, and role-based administrative features.',
+          'Supported Git-based development and production deployment workflows.'
+        ]
+      },
+      {
+        id: 'securmo',
+        title: 'Securmo – Admin Platform',
+        categoryLabel: 'React & TypeScript • Admin Dashboard • Full-Stack & APIs',
+        tags: ['react-ts', 'dashboards', 'fullstack-apis'],
+        stack: ['React.js', 'TypeScript', 'REST APIs', 'RBAC'],
+        summary: 'Administrative platform for a multi-role security system supporting user/guard management, authentication, system controls, and REST API-driven operational workflows.',
+        highlights: [
+          'Developed administrative workflows for a multi-role security platform and integrated frontend screens with REST APIs.',
+          'Implemented and supported system-control, user/guard management, authentication, and operational workflows.',
+          'Collaborated across Agile sprints with Git branching and code-review standards.'
+        ]
+      },
+      {
+        id: 'food-magnet',
+        title: 'Food Magnet – Vendor Web Dashboard',
+        categoryLabel: 'React & TypeScript • Admin Dashboard',
+        tags: ['react-ts', 'dashboards'],
+        stack: ['React.js', 'REST APIs', 'Responsive UI'],
+        summary: 'Vendor-side web dashboard built alongside mobile applications to deliver responsive UI components and API-driven operational workflows from shared product requirements.',
+        highlights: [
+          'Contributed to the vendor-side web dashboard alongside the Food Magnet mobile experience.',
+          'Implemented API-driven workflows and responsive UI components based on shared product requirements.',
+          'Maintained clean component structure for vendor profile, listing, and day-to-day operations.'
+        ]
+      }
+    ];
+
+    const projectsGrid = document.getElementById('projects-grid');
+
+    function observeReveals() {
+      const nodes = document.querySelectorAll('.scroll-reveal:not(.in)');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      nodes.forEach((el) => io.observe(el));
+    }
+
+    function renderProjects(filter = 'all') {
+      const filtered = filter === 'all' ? projects : projects.filter((project) => project.tags.includes(filter));
+      projectsGrid.innerHTML = filtered.map((project) => `
+        <article class="scroll-reveal group p-6 rounded-2xl bg-white/5 border border-white/10 card-hover flex flex-col justify-between">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-2.5">${project.categoryLabel}</p>
+            <h3 class="text-lg font-bold text-white">${project.title}</h3>
+            <p class="mt-3 text-sm text-zinc-400 leading-relaxed">${project.summary}</p>
+          </div>
+          <div class="mt-6 pt-5 border-t border-white/10">
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              ${project.stack.map((tech) => `<span class="px-2 py-0.5 rounded bg-white/10 text-zinc-200 font-mono text-[11px]">${tech}</span>`).join('')}
+            </div>
+            <button type="button" onclick="openModal('${project.id}')" class="btn-shine w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition-colors cursor-pointer">
+              Case Study Details
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </article>
+      `).join('');
+      observeReveals();
+    }
+
+    renderProjects('all');
+    observeReveals();
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.classList.remove('bg-white', 'text-black');
+          b.classList.add('bg-white/10', 'text-zinc-200');
+        });
+        btn.classList.remove('bg-white/10', 'text-zinc-200');
+        btn.classList.add('bg-white', 'text-black');
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    const modal = document.getElementById('project-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+
+    function openModal(projectId) {
+      const project = projects.find((p) => p.id === projectId);
+      if (!project) return;
+      document.getElementById('modal-category').textContent = project.categoryLabel;
+      document.getElementById('modal-title').textContent = project.title;
+      document.getElementById('modal-summary').textContent = project.summary;
+      document.getElementById('modal-highlights').innerHTML = project.highlights.map((item) => `<li>${item}</li>`).join('');
+      document.getElementById('modal-stack').innerHTML = project.stack
+        .map((tech) => `<span class="px-2.5 py-1 rounded-md bg-white/10 text-white font-mono text-xs">${tech}</span>`)
+        .join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+    });
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
+    }
+
+    function copyEmail() {
+      const email = 'isvashaz2@gmail.com';
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied isvashaz2@gmail.com to clipboard');
+      } catch (err) {
+        showToast('Email: isvashaz2@gmail.com');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    const contactForm = document.getElementById('contact-form');
+    const formFeedback = document.getElementById('form-feedback');
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const senderName = document.getElementById('sender-name').value.trim();
+      formFeedback.textContent = `Thanks ${senderName || 'there'}! Your message has been noted.`;
+      formFeedback.classList.remove('hidden');
+      showToast('Message ready — you can also email isvashaz2@gmail.com');
+      contactForm.reset();
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+      iconOpen.classList.toggle('hidden', !isHidden);
+      iconClose.classList.toggle('hidden', isHidden);
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
+
